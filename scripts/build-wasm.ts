@@ -1,44 +1,49 @@
-/// <reference lib="deno.ns" />
-
+import { spawn } from "node:child_process"
+import { mkdir, stat } from "node:fs/promises"
+import { delimiter } from "node:path"
+import { fileURLToPath } from "node:url"
 import "typescript"
 
 const root = new URL("../", import.meta.url)
-const path = (relative: string) => new URL(relative, root).pathname
+const path = (relative: string) => fileURLToPath(new URL(relative, root))
 
 const bnDir = path("vendor/Cataclysm-BN/")
-const repoUrl = Deno.env.get("BN_REPO_URL") ??
-  "https://github.com/cataclysmbn/Cataclysm-BN.git"
-const ref = Deno.env.get("BN_REF") ?? "main"
-const emxx = Deno.env.get("EMXX") ?? "em++"
-const commandPath = `${
-  new URL("../bin/", import.meta.resolve("typescript")).pathname
-}${Deno.build.os === "windows" ? ";" : ":"}${Deno.env.get("PATH") ?? ""}`
+const repoUrl =
+  process.env.BN_REPO_URL ?? "https://github.com/cataclysmbn/Cataclysm-BN.git"
+const ref = process.env.BN_REF ?? "main"
+const emxx = process.env.EMXX ?? "em++"
+const commandPath = `${fileURLToPath(
+  new URL("../bin/", import.meta.resolve("typescript")),
+)}${delimiter}${process.env.PATH ?? ""}`
 
 async function exists(target: string) {
   try {
-    await Deno.stat(target)
+    await stat(target)
     return true
   } catch (error) {
-    if (error instanceof Deno.errors.NotFound) return false
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false
     throw error
   }
 }
 
-async function run(command: string, args: string[]) {
-  const status = await new Deno.Command(command, {
-    args,
-    cwd: root.pathname,
-    stdout: "inherit",
-    stderr: "inherit",
-    env: { PATH: commandPath },
-  }).spawn().status
-  if (!status.success) {
-    throw new Error(`${command} ${args.join(" ")} failed with ${status.code}`)
-  }
+function run(command: string, args: string[]) {
+  return new Promise<void>((resolve, reject) => {
+    spawn(command, args, {
+      cwd: fileURLToPath(root),
+      stdio: "inherit",
+      env: { ...process.env, PATH: commandPath },
+    })
+      .on("error", reject)
+      .on("close", (code) => {
+        if (code === 0) resolve()
+        else
+          reject(new Error(`${command} ${args.join(" ")} failed with ${code}`))
+      })
+  })
 }
 
-await Deno.mkdir(path("vendor/"), { recursive: true })
-await Deno.mkdir(path("public/"), { recursive: true })
+await mkdir(path("vendor/"), { recursive: true })
+await mkdir(path("public/"), { recursive: true })
 
 if (!(await exists(path("vendor/Cataclysm-BN/.git")))) {
   await run("git", [
@@ -88,4 +93,4 @@ await run(emxx, [
   "-o",
   path("public/json_formatter.js"),
 ])
-await run(Deno.execPath(), ["fmt", path("public/json_formatter.d.ts")])
+await run("vp", ["fmt", path("public/json_formatter.d.ts")])

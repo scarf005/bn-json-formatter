@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test"
 
-test("formats JSON input larger than the WebAssembly stack", async ({ page }) => {
+test("formats JSON input larger than the WebAssembly stack", async ({
+  page,
+}) => {
   const dialogs: string[] = []
   page.on("dialog", async (dialog) => {
     dialogs.push(dialog.message())

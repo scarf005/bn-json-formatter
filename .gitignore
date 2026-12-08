@@ -26,3 +26,4 @@ public/json_formatter.wasm
 *.njsproj
 *.sln
 *.sw?
+.vitest/
