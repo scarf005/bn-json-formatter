@@ -48,7 +48,9 @@ input[type="submit"] {
   color: white;
   font-size: 1.4em;
   font-weight: 100;
-  transition: background-color 0.1s ease, transform 0.1s ease-in;
+  transition:
+    background-color 0.1s ease,
+    transform 0.1s ease-in;
 }
 
 input[type="submit"]:hover:not(:disabled) {

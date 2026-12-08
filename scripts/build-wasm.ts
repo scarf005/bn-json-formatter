@@ -8,13 +8,13 @@ const root = new URL("../", import.meta.url)
 const path = (relative: string) => fileURLToPath(new URL(relative, root))
 
 const bnDir = path("vendor/Cataclysm-BN/")
-const repoUrl = process.env.BN_REPO_URL ??
-  "https://github.com/cataclysmbn/Cataclysm-BN.git"
+const repoUrl =
+  process.env.BN_REPO_URL ?? "https://github.com/cataclysmbn/Cataclysm-BN.git"
 const ref = process.env.BN_REF ?? "main"
 const emxx = process.env.EMXX ?? "em++"
-const commandPath = `${
-  fileURLToPath(new URL("../bin/", import.meta.resolve("typescript")))
-}${delimiter}${process.env.PATH ?? ""}`
+const commandPath = `${fileURLToPath(
+  new URL("../bin/", import.meta.resolve("typescript")),
+)}${delimiter}${process.env.PATH ?? ""}`
 
 async function exists(target: string) {
   try {
@@ -32,10 +32,13 @@ function run(command: string, args: string[]) {
       cwd: fileURLToPath(root),
       stdio: "inherit",
       env: { ...process.env, PATH: commandPath },
-    }).on("error", reject).on("close", (code) => {
-      if (code === 0) resolve()
-      else reject(new Error(`${command} ${args.join(" ")} failed with ${code}`))
     })
+      .on("error", reject)
+      .on("close", (code) => {
+        if (code === 0) resolve()
+        else
+          reject(new Error(`${command} ${args.join(" ")} failed with ${code}`))
+      })
   })
 }
 

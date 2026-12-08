@@ -7,8 +7,10 @@ let formatterPromise: Promise<MainModule> | undefined
 
 const loadFormatter = async () => {
   formatterPromise ??= (async () => {
-    const scriptUrl = new URL("json_formatter.js", window.location.href)
-      .toString()
+    const scriptUrl = new URL(
+      "json_formatter.js",
+      window.location.href,
+    ).toString()
     const factory = (await import(/* @vite-ignore */ scriptUrl))
       .default as FormatterFactory
     return factory({

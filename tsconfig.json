@@ -12,5 +12,11 @@
     "jsxImportSource": "solid-js",
     "types": ["vite-plus/client", "node"]
   },
-  "include": ["src", "scripts", "tests", "playwright.config.ts", "vite.config.ts"]
+  "include": [
+    "src",
+    "scripts",
+    "tests",
+    "playwright.config.ts",
+    "vite.config.ts"
+  ]
 }
